@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waldcheck – werde zum Waldchecker!</title>
+<meta name="theme-color" content="#1c3f26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B2%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --dark:#1c3f26; --green:#2f6b3a; --moss:#6a9f3d; --leaf:#dff0c4; --paper:#fbf6e6;
+  --bark:#6b4423; --orange:#e07a1f; --red:#d6402f; --yellow:#f2b92b; --ok:#2e9d4a; --ink:#22301f;
+  --none:#cfd8c4;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink); min-height:100vh;
+  font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif; font-size:18px; line-height:1.45;
+  background:linear-gradient(#bfe3f2 0,#e6f4d4 30%,#cfe8b0 100%) fixed;
+}
+button{font:inherit; color:inherit}
+.emoji,.big,.rank-emoji{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+
+/* Hintergrund-Bäume */
+.trees{position:fixed; left:0; right:0; bottom:0; height:200px; width:100%; z-index:0; pointer-events:none; opacity:.5}
+
+header.top{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:var(--dark); color:#fff; padding:8px 14px; box-shadow:0 3px 10px rgba(0,0,0,.25);
+}
+.brand{background:none; border:0; color:#fff; font-weight:800; font-size:1.15rem; cursor:pointer; padding:6px 8px; border-radius:10px}
+.brand:hover,.brand:focus-visible{background:rgba(255,255,255,.15)}
+.basket{display:flex; gap:8px; align-items:center}
+.basket .it{background:rgba(255,255,255,.14); padding:4px 10px; border-radius:999px; font-weight:800; white-space:nowrap}
+.basket .it.bump{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.35); background:#f2b92b; color:#222}}
+
+main{position:relative; z-index:1; max-width:1000px; margin:0 auto; padding:16px 14px 90px}
+h1,h2,h3{line-height:1.15; margin:.2em 0 .4em}
+.btn{
+  border:0; cursor:pointer; font-weight:800; padding:12px 20px; border-radius:14px; min-height:48px;
+  background:var(--green); color:#fff; box-shadow:0 4px 0 #1b4524; transition:transform .08s;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px); box-shadow:0 1px 0 #1b4524}
+.btn.orange{background:var(--orange); box-shadow:0 4px 0 #a4570f}
+.btn.red{background:var(--red); box-shadow:0 4px 0 #962517}
+.btn.light{background:#fff; color:var(--dark); box-shadow:0 4px 0 #b9c7a4; border:2px solid #b9c7a4}
+.btn[disabled]{opacity:.45; cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,.slot:focus-visible,.opt:focus-visible,.card:focus-visible{outline:4px solid #1565c0; outline-offset:2px}
+.link{background:none; border:0; color:var(--dark); text-decoration:underline; cursor:pointer; font-weight:700; padding:6px 2px; min-height:44px}
+
+/* Startseite */
+.hero{
+  background:linear-gradient(135deg,#2f6b3a,#4f8f3f); color:#fff; border-radius:24px; padding:20px 22px;
+  box-shadow:0 6px 0 #1b4524; display:grid; grid-template-columns:1fr auto; gap:14px; align-items:center;
+}
+.hero h1{font-size:clamp(1.9rem,6vw,2.8rem); margin:0}
+.hero p{margin:.3em 0 0; font-size:1.1rem}
+.rank{background:rgba(255,255,255,.16); border-radius:18px; padding:10px 16px; text-align:center; min-width:190px}
+.rank-emoji{font-size:2.6rem; line-height:1}
+.rank b{display:block; font-size:1.2rem}
+.bar{height:14px; background:rgba(0,0,0,.25); border-radius:99px; overflow:hidden; margin-top:6px}
+.bar>i{display:block; height:100%; background:linear-gradient(90deg,#f2b92b,#ffe27a); border-radius:99px; transition:width .6s}
+.rank small{display:block; margin-top:4px; opacity:.95}
+.legend{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px}
+.legend span{background:var(--paper); border:2px solid #d8c9a0; border-radius:999px; padding:4px 12px; font-weight:700; font-size:.95rem}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0}
+details.how{background:var(--paper); border:2px solid #d8c9a0; border-radius:16px; padding:10px 16px; margin:12px 0}
+details.how summary{cursor:pointer; font-weight:800; min-height:36px}
+
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:16px; margin-top:8px}
+.card{
+  text-align:left; cursor:pointer; background:var(--paper); border:3px solid #d8c9a0; border-top:12px solid var(--c,#6a9f3d);
+  border-radius:20px; padding:14px 16px 16px; box-shadow:0 5px 0 #c3b27c; transition:transform .1s;
+}
+.card:hover{transform:translateY(-3px)}
+.card .big{font-size:2.4rem; line-height:1}
+.card h3{margin:.3em 0 .1em; font-size:1.3rem}
+.card .sub{font-size:.95rem; color:#4d5b45; margin:0 0 8px}
+.dots{display:flex; gap:6px; flex-wrap:wrap; margin:6px 0}
+.dot{width:22px; height:22px; border-radius:50%; background:var(--none); border:2px solid rgba(0,0,0,.25)}
+.dot.low{background:var(--red)} .dot.mid{background:var(--yellow)} .dot.gold{background:var(--ok)}
+.card .meta{font-size:.95rem; font-weight:700}
+
+/* Karten, Stationen */
+.panel{background:var(--paper); border:3px solid #d8c9a0; border-radius:22px; padding:16px 18px; box-shadow:0 5px 0 #c3b27c; margin:14px 0}
+.notes ul{margin:.3em 0; padding-left:1.2em}
+.notes li{margin:.15em 0}
+.notes table{border-collapse:collapse; width:100%; font-size:.95rem}
+.notes td,.notes th{border:1px solid #cdbf93; padding:4px 8px; text-align:left; vertical-align:top}
+.notes th{background:#efe3c2}
+.pill{display:inline-block; background:var(--leaf); border:2px solid var(--moss); border-radius:999px; padding:1px 10px; font-size:.82rem; font-weight:800}
+.tlist{display:grid; gap:10px; margin:10px 0}
+.titem{display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; background:#fff; border:2px solid #d8c9a0; border-radius:14px; padding:8px 12px}
+.titem .l{display:flex; gap:10px; align-items:center; flex:1; min-width:200px}
+.st{display:inline-block; font-weight:800; font-size:.85rem; border-radius:999px; padding:2px 10px; border:2px solid}
+.st.none{background:#eef2e8; border-color:#a5b295; color:#4b5841}
+.st.low{background:#ffe0da; border-color:var(--red); color:#8d1e11}
+.st.mid{background:#fff1c4; border-color:#c99512; color:#6c4e00}
+.st.gold{background:#d4f2d6; border-color:var(--ok); color:#17602b}
+.sumbox{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:10px 0}
+.sumbox div{border-radius:16px; padding:10px; text-align:center; font-weight:800; border:3px solid}
+.sumbox b{display:block; font-size:1.8rem}
+
+/* Aufgaben */
+.tophead{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
+.task h2{font-size:1.5rem}
+.intro{margin:.2em 0 .8em; color:#3d4a36}
+.bank{
+  display:flex; flex-wrap:wrap; gap:10px; padding:12px; margin-top:12px; min-height:68px;
+  background:#efe3c2; border:3px dashed #b79f5c; border-radius:16px;
+  position:sticky; bottom:8px; z-index:6; max-height:42vh; overflow:auto; box-shadow:0 -6px 14px rgba(0,0,0,.12);
+}
+.bank::before{content:"Wortspeicher"; display:block; flex:0 0 100%; font-size:.8rem; font-weight:800; color:#6b4423; margin-bottom:-4px}
+.chip{
+  background:#fff3c4; border:2px solid #c9a227; border-radius:14px; padding:8px 14px; font-weight:800; min-height:44px;
+  display:inline-flex; align-items:center; cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none;
+  box-shadow:0 3px 0 #b08d17; max-width:100%;
+}
+.chip.selected{outline:4px solid var(--orange); transform:translateY(-3px)}
+.chip.dragging{opacity:.35}
+.chip.ok{background:#c8efc4; border-color:var(--ok); box-shadow:0 3px 0 #1f7a37; cursor:default}
+.chip.bad{background:#ffd6d0; border-color:var(--red); box-shadow:0 3px 0 #962517; animation:shake .45s}
+.chip.sol{background:#d9ecff; border-color:#1565c0; box-shadow:0 3px 0 #0d4a91; cursor:default}
+.chip.ghost{position:fixed; z-index:999; transform:translate(-50%,-50%) rotate(-3deg); pointer-events:none; opacity:.95}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.slot{background:#f1f8e4; border:3px dashed #8fae67; border-radius:14px; transition:background .1s}
+.slot.over{background:#ffe9b8; border-color:var(--orange)}
+.slot.has{border-style:solid}
+.holder{display:flex; flex-wrap:wrap; gap:6px; align-items:center; min-height:50px; padding:4px}
+
+.area.pairs{display:grid; gap:10px}
+.slot.row{display:flex; gap:12px; align-items:center; padding:8px 12px; flex-wrap:wrap}
+.slot.row .slot-label{flex:1 1 240px; font-weight:700}
+.slot.row .holder{flex:0 0 220px; max-width:100%; background:#fff; border-radius:10px; border:2px solid #cfe0b6; justify-content:center}
+.area.cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:12px}
+.slot.card{padding:8px; text-align:center; background:#fff; border-style:solid; border-color:#cfe0b6}
+.slot.card .big{font-size:3.2rem; line-height:1.35; padding-top:4px}
+.slot.card .holder{justify-content:center; border:3px dashed #8fae67; border-radius:10px; background:#f1f8e4; min-height:58px}
+.slot.card.over .holder{background:#ffe9b8}
+.area.bins{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px}
+.slot.bin{padding:8px}
+.slot.bin .slot-label{font-weight:800; font-size:1.05rem}
+.slot.bin .holder{min-height:90px; align-content:flex-start}
+.area.house{max-width:520px; margin:0 auto}
+.slot.floor{border-style:solid; border-color:rgba(0,0,0,.35); border-radius:0; display:flex; align-items:center; gap:10px; padding:6px 12px; color:#fff; margin-top:-3px; flex-wrap:wrap}
+.slot.floor .slot-label{flex:0 0 120px; font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.slot.floor .holder{flex:1; background:rgba(255,255,255,.88); border-radius:10px; min-height:52px; min-width:150px; justify-content:center; border:3px dashed rgba(0,0,0,.35)}
+.slot.floor.over .holder{background:#ffe9b8}
+.slot.floor .chip{color:var(--ink)}
+.slot.floor.f0{clip-path:polygon(7% 0,93% 0,100% 100%,0 100%); padding:10px 22px 6px; border-radius:30px 30px 0 0}
+.f0{background:#2f7d3a}.f1{background:#6a9f3d; color:#122}.f2{background:#8c9a2b}.f3{background:#8d6e4f}.f4{background:#5d4037}
+.slot.floor.f1 .slot-label,.slot.floor.f2 .slot-label{color:#fff}
+.area.order{display:flex; flex-wrap:wrap; align-items:stretch; gap:6px}
+.slot.seq{padding:6px 8px; flex:1 1 150px; text-align:center; background:#fff}
+.slot.seq .slot-label{font-size:.85rem; font-weight:800; color:#4d5b45}
+.slot.seq .holder{justify-content:center}
+.arrow{align-self:center; font-size:1.8rem; font-weight:900; color:var(--green)}
+.fillbox{font-size:1.2rem; line-height:2.9; background:#fff; border:2px solid #d8c9a0; border-radius:16px; padding:10px 16px}
+.slot.gap{display:inline-flex; vertical-align:middle; min-width:120px; min-height:44px; margin:0 3px; border-radius:10px; align-items:center; justify-content:center}
+.slot.gap .holder{min-height:38px; padding:0; justify-content:center}
+.actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+.feedback{margin-top:10px; font-weight:700; min-height:1.5em}
+
+.opts{display:grid; gap:10px; margin:12px 0}
+.opt{
+  text-align:left; background:#fff; border:3px solid #d8c9a0; border-radius:14px; padding:12px 14px; cursor:pointer; font-weight:700; min-height:52px;
+  box-shadow:0 3px 0 #c3b27c; display:flex; gap:10px; align-items:center;
+}
+.opt:hover{border-color:var(--moss)}
+.opt .box{flex:0 0 28px; height:28px; border:3px solid #8fae67; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-weight:900; background:#fff}
+.opt.sel{background:#fff3c4; border-color:#c9a227}
+.opt.sel .box{background:#c9a227; border-color:#c9a227; color:#fff}
+.opt.ok{background:#c8efc4; border-color:var(--ok)}
+.opt.bad{background:#ffd6d0; border-color:var(--red); animation:shake .45s}
+.opt.miss{background:#fff; border-color:var(--ok); border-style:dashed}
+.opt[disabled]{cursor:default}
+.progress{display:flex; gap:6px; margin:6px 0}
+.progress i{width:26px; height:10px; border-radius:6px; background:#d0d8c6}
+.progress i.done{background:var(--ok)} .progress i.now{background:var(--orange)}
+
+.result{margin-top:16px; background:#fffbe6; border:3px solid var(--yellow); border-radius:18px; padding:14px 16px; animation:pop .4s}
+@keyframes pop{from{transform:scale(.92); opacity:0}}
+.result h3{margin:0 0 6px}
+.explain{background:#eef7e0; border-left:6px solid var(--moss); padding:8px 12px; border-radius:8px; margin:8px 0}
+.loot{font-size:1.3rem; font-weight:900}
+.toast{position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--dark); color:#fff; padding:10px 20px; border-radius:999px; font-weight:900; font-size:1.3rem; z-index:100; animation:toast 1.8s forwards; box-shadow:0 4px 14px rgba(0,0,0,.4)}
+@keyframes toast{0%{opacity:0; transform:translate(-50%,20px)}15%{opacity:1; transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0; transform:translate(-50%,-30px)}}
+footer{position:relative; z-index:1; text-align:center; font-size:.85rem; color:#35452f; padding:0 12px 20px}
+
+@media (max-width:640px){
+  body{font-size:17px}
+  .hero{grid-template-columns:1fr}
+  .slot.row .holder{flex:1 1 100%}
+  .brand{font-size:1rem}
+  .basket .it{padding:3px 8px; font-size:.9rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="trees" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g fill="#3c7a3e">
+    <polygon points="40,200 90,60 140,200"/><polygon points="70,150 90,90 110,150" fill="#4f9150"/>
+    <polygon points="170,200 230,40 290,200" fill="#2f6b3a"/>
+    <polygon points="330,200 380,80 430,200"/>
+    <polygon points="470,200 540,30 610,200" fill="#2f6b3a"/>
+    <polygon points="650,200 700,90 750,200"/>
+    <polygon points="790,200 860,45 930,200" fill="#2f6b3a"/>
+    <polygon points="970,200 1020,85 1070,200"/>
+    <polygon points="1100,200 1150,60 1200,200" fill="#2f6b3a"/>
+  </g>
+  <g fill="#6b4423"><rect x="85" y="190" width="10" height="10"/><rect x="225" y="190" width="10" height="10"/><rect x="535" y="190" width="10" height="10"/><rect x="855" y="190" width="10" height="10"/></g>
+</svg>
+
+<header class="top">
+  <button class="brand" id="homeBtn" aria-label="Zur Waldkarte">🌲 Waldchecker</button>
+  <div class="basket" id="basket" aria-label="Dein Sammelkorb"></div>
+</header>
+<main id="app"></main>
+<footer>Waldchecker · Sachunterricht 3. Klasse · Dein Fortschritt wird nur in diesem Browser gespeichert (keine Namen).</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ Speicher ============ */
+const KEY='waldchecker-v1';
+let save=load();
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.res&&s.items) return s;}catch(e){}
+  return {res:{},items:{nut:0,mush:0,leaf:0}};
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+
+const ITEM={nut:{e:'🌰',n:'Nüsse'},mush:{e:'🍄',n:'Pilze'},leaf:{e:'🍂',n:'Blätter'}};
+const REWARD={match:'nut',sort:'nut',house:'nut',bild:'nut',order:'nut',fill:'mush',quiz:'leaf',multi:'leaf'};
+const TYPE_NAME={match:'Zuordnen',sort:'Zuordnen',house:'Zuordnen',bild:'Bilder mit Wörtern verbinden',order:'Reihenfolge',fill:'Begriffe in Lücken ziehen',quiz:'Quiz',multi:'Multiple Choice'};
+
+/* ============ Hilfsfunktionen ============ */
+const $=(s,r)=> (r||document).querySelector(s);
+function shuffle(a){a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;}
+
+/* ============ Aufgaben-Bausteine ============ */
+function match(id,title,intro,pairs,explain){
+  return {id,type:'match',kind:'place',layout:'pairs',cap:1,title,intro,explain,total:pairs.length,
+    slots:pairs.map((p,i)=>({id:'s'+i,label:p[0]})),
+    chips:pairs.map((p,i)=>({id:'c'+i,t:p[1],to:'s'+i}))};
+}
+function bild(id,title,intro,items,explain){
+  return {id,type:'bild',kind:'place',layout:'cards',cap:1,title,intro,explain,total:items.length,
+    slots:items.map((p,i)=>({id:'s'+i,emoji:p[0]})),
+    chips:items.map((p,i)=>({id:'c'+i,t:p[1],to:'s'+i}))};
+}
+function sort(id,title,intro,cats,items,explain){
+  return {id,type:'sort',kind:'place',layout:'bins',cap:0,title,intro,explain,total:items.length,
+    slots:cats.map(c=>({id:c[0],label:c[1]})),
+    chips:items.map((p,i)=>({id:'c'+i,t:p[0],to:p[1]}))};
+}
+function order(id,title,intro,labels,seq,explain){
+  return {id,type:'order',kind:'place',layout:'order',cap:1,title,intro,explain,total:seq.length,
+    slots:seq.map((s,i)=>({id:'s'+i,label:labels[i]})),
+    chips:seq.map((s,i)=>({id:'c'+i,t:s,to:'s'+i}))};
+}
+function house(id,title,intro,floors,explain){
+  return {id,type:'house',kind:'place',layout:'house',cap:1,title,intro,explain,total:floors.length,
+    slots:floors.map((f,i)=>({id:'s'+i,label:f[0],cls:'f'+i})),
+    chips:floors.map((f,i)=>({id:'c'+i,t:f[1],to:'s'+i}))};
+}
+function fill(id,title,intro,text,gaps,extra,explain){
+  const keys=Object.keys(gaps);
+  return {id,type:'fill',kind:'place',layout:'fill',cap:1,title,intro,explain,text,total:keys.length,
+    slots:keys.map(k=>({id:k})),
+    chips:keys.map(k=>({id:'c'+k,t:gaps[k],to:k})).concat((extra||[]).map((x,i)=>({id:'x'+i,t:x,to:null})))};
+}
+function quiz(id,title,intro,qs,explain){return {id,type:'quiz',kind:'quiz',title,intro,explain,qs,total:qs.length};}
+function multi(id,title,intro,q,opts,why){return {id,type:'multi',kind:'multi',title,intro,q,opts,explain:why,total:opts.length};}
+
+/* ============ Inhalte ============ */
+const STATIONS=[
+{ id:'regeln', icon:'🚷', name:'Waldregeln', sub:'Wie verhalte ich mich im Wald richtig?', color:'#c8553d',
+  notes:`<ul>
+    <li>Nicht mit dem Auto fahren.</li><li>Meinen Müll mitnehmen.</li><li>Kein offenes Feuer machen.</li>
+    <li>Keine Tiere anfassen, verletzen oder erschrecken.</li><li>Nur auf den Wegen gehen und keine Pflanzen zertreten.</li>
+    <li>Lärm vermeiden.</li><li>Nichts in die Bäume und Rinde ritzen.</li></ul>`,
+  tasks:[
+    sort('regeln-sort','Das tue ich – das tue ich nicht','Ziehe jede Regel in das richtige Feld.',
+      [['ja','✅ Das soll ich im Wald tun'],['nein','🚫 Das soll ich im Wald nicht tun']],
+      [['Meinen Müll mitnehmen','ja'],['Auf den Wegen bleiben','ja'],['Leise sein','ja'],['Tiere und Pflanzen in Ruhe lassen','ja'],
+       ['Offenes Feuer machen','nein'],['Pflanzen zertreten','nein'],['In Rinde ritzen','nein'],['Tiere erschrecken','nein'],['Mit dem Auto fahren','nein'],['Müll liegen lassen','nein']],
+      'Merke: Der Wald ist das Zuhause vieler Tiere und Pflanzen. Wir sind dort nur zu Besuch.'),
+    fill('regeln-fill','Waldregeln-Lückentext','Ziehe die Wörter in die Lücken. Aufgepasst: Ein Wort passt nirgends!',
+      'Ich nehme meinen {a} wieder mit. Ich mache kein offenes {b}. Ich gehe nur auf den {c} und zertrete keine {d}. Ich vermeide {e} und ritze nichts in die {f}.',
+      {a:'Müll',b:'Feuer',c:'Wegen',d:'Pflanzen',e:'Lärm',f:'Rinde'},['Auto'],
+      'Merke: Müll mitnehmen, kein Feuer, auf den Wegen bleiben, leise sein, nichts ritzen.'),
+    quiz('regeln-quiz','Waldregeln-Quiz','Warum gibt es diese Regeln? Tippe die richtige Antwort.',[
+      {q:'Warum sollst du im Wald Lärm vermeiden?',o:['Weil die Bäume sonst umfallen','Weil die Tiere sonst erschrecken und gestört werden','Weil man im Wald nicht sprechen darf'],a:1,why:'Lärm erschreckt und stört die Tiere.'},
+      {q:'Warum darfst du im Wald kein offenes Feuer machen?',o:['Es kann ein gefährlicher Waldbrand entstehen','Es wird zu hell für die Tiere','Es ist nur im Winter verboten'],a:0,why:'Ein kleines Feuer kann einen Waldbrand auslösen.'},
+      {q:'Warum bleibst du auf den Wegen?',o:['Damit du nicht nass wirst','Damit Pflanzen und kleine Tiere nicht zertreten werden','Weil nur dort Pilze wachsen'],a:1,why:'Abseits der Wege würdest du Pflanzen und Tiere zertreten.'},
+      {q:'Was nimmst du aus dem Wald wieder mit?',o:['Äste und Rinde','Junge Tierbabys','Deinen Müll'],a:2,why:'Müll gehört nicht in den Wald. Du nimmst ihn wieder mit.'}
+    ])
+  ]},
+{ id:'stock', icon:'🏠', name:'Stockwerke des Waldes', sub:'Fünf Schichten wie in einem Haus', color:'#4f8f3f',
+  notes:`<table><tr><th>Stockwerk</th><th>Schicht</th><th>Höhe</th><th>Hier gibt es …</th></tr>
+   <tr><td>Dach</td><td>Kronenschicht (Baumschicht)</td><td>4–30 m</td><td>Baumkronen, Eichhörnchen, Baummarder, Uhu, Spechte</td></tr>
+   <tr><td>2. Stock</td><td>Strauchschicht</td><td>1–3 m</td><td>Himbeeren, Haselnuss, Holunder · Rehe, Wildschweine, Zaunkönig, Vogelnester</td></tr>
+   <tr><td>1. Stock</td><td>Krautschicht</td><td>0–1 m</td><td>Farne, Gräser, Kräuter, Blumen · Hummeln, Schmetterlinge, Bienen, Käfer, Füchse, Hasen</td></tr>
+   <tr><td>Erdgeschoss</td><td>Moosschicht (Bodenschicht)</td><td>0–0,1 m</td><td>Moose, Pilze, Laub · Ameisen, Spinnen, Kröten, Käfer, Mäuse, Igel</td></tr>
+   <tr><td>Keller</td><td>Wurzelschicht</td><td>0–5 m unter der Erde</td><td>Wurzeln, Knollen · Regenwürmer, Tausendfüßer, Dachs, Winterstarre</td></tr></table>`,
+  tasks:[
+    house('stock-house','Beschrifte das Waldhaus','Ziehe jeden Schichtnamen in das passende Stockwerk.',
+      [['Dach 🌳🐿️','Kronenschicht'],['2. Stock 🌿🦌','Strauchschicht'],['1. Stock 🌼🦋','Krautschicht'],['Erdgeschoss 🍄🐜','Moosschicht'],['Keller 🌱🦡','Wurzelschicht']],
+      'Merke: Dach = Kronenschicht, 2. Stock = Strauchschicht, 1. Stock = Krautschicht, Erdgeschoss = Moosschicht, Keller = Wurzelschicht.'),
+    match('stock-match','Wie hoch ist die Schicht?','Ordne jeder Höhe die richtige Schicht zu.',
+      [['4 – 30 m','Kronenschicht'],['1 – 3 m','Strauchschicht'],['0 – 1 m','Krautschicht'],['0 – 0,1 m','Moosschicht'],['0 – 5 m unter der Erde','Wurzelschicht']],
+      'Merke: Je weiter oben, desto höher die Zahl. Nur die Wurzelschicht liegt unter der Erde.'),
+    fill('stock-fill','Wo wächst was?','Ziehe die Schichtnamen in die Lücken. Ein Wort passt nirgends.',
+      'In der {a} wachsen Himbeeren, Haselnuss und Holunder. In der {b} wachsen Farne, Gräser und Blumen. In der {c} wachsen Moose und Pilze. Alle Pflanzen haben ihre Wurzeln in der {d}. Die Kronen der Bäume bilden die {e}.',
+      {a:'Strauchschicht',b:'Krautschicht',c:'Moosschicht',d:'Wurzelschicht',e:'Kronenschicht'},['Wasserschicht'],
+      'Merke: Sträucher 1–3 m, Kräuter bis 1 m, Moose am Boden, Wurzeln unter der Erde, Kronen ganz oben.'),
+    quiz('stock-quiz','Stockwerke-Quiz','Tippe die richtige Antwort.',[
+      {q:'Wie hoch ist die Kronenschicht (das Dach)?',o:['0 – 1 m','1 – 3 m','4 – 30 m'],a:2,why:'Die Baumkronen sind 4 bis 30 m hoch.'},
+      {q:'Wo bauen viele Vögel ihre Nester?',o:['In der Strauchschicht','In der Wurzelschicht','In der Moosschicht'],a:0,why:'In den Sträuchern (1–3 m) bauen viele Vögel ihre Nester.'},
+      {q:'Was wächst in der Moosschicht?',o:['Himbeeren und Holunder','Moose und Pilze','Farne und Gräser'],a:1,why:'Moose und Pilze wachsen direkt am Boden.'},
+      {q:'In welcher Schicht hat der Dachs seinen Bau?',o:['Kronenschicht','Krautschicht','Wurzelschicht'],a:2,why:'Der Dachs wohnt im „Keller“ des Waldes, in der Wurzelschicht.'},
+      {q:'Wie heißt die Schicht, in der Farne, Gräser und Blumen wachsen?',o:['Krautschicht','Strauchschicht','Baumschicht'],a:0,why:'Farne, Gräser, Kräuter und Blumen bilden die Krautschicht.'}
+    ])
+  ]},
+{ id:'tiere', icon:'🦊', name:'Tiere im Wald', sub:'Wer lebt in welchem Stockwerk?', color:'#d98a1f',
+  notes:`<ul>
+    <li><b>Wurzelschicht:</b> Maulwurf, Regenwurm, Blindschleiche, Dachs</li>
+    <li><b>Moosschicht:</b> Kellerasseln, Ameisen, Igel</li>
+    <li><b>Krautschicht:</b> Spinne, Hummel, Bienen, Marienkäfer, Schmetterlinge</li>
+    <li><b>Strauchschicht:</b> Reh, Hirsch, Wildschwein, Zaunkönig</li>
+    <li><b>Baumschicht:</b> Buntspecht, Eichelhäher, Eichhörnchen</li></ul>`,
+  tasks:[
+    bild('tiere-bild1','Erkennst du die Tiere? (1)','Ziehe den richtigen Namen unter jedes Bild.',
+      [['🦊','Fuchs'],['🐗','Wildschwein'],['🐿️','Eichhörnchen'],['🦌','Hirsch'],['🦡','Dachs'],['🐜','Ameise'],['🐭','Maus'],['🦔','Igel']],
+      'Tipp: Schreibe schwierige Namen wie „Eichhörnchen“ einmal richtig ab.'),
+    bild('tiere-bild2','Erkennst du die Tiere? (2)','Ziehe den richtigen Namen unter jedes Bild.',
+      [['🦉','Eule'],['🐝','Biene'],['🐞','Marienkäfer'],['🕷️','Spinne'],['🦋','Schmetterling'],['🦇','Fledermaus'],['🐸','Frosch'],['🐻','Bär']],
+      'Gut gemacht, wenn du alle Namen kennst!'),
+    sort('tiere-sort','Wer wohnt in welcher Schicht?','Ziehe jedes Tier in sein Stockwerk.',
+      [['baum','🌳 Baumschicht (Dach)'],['strauch','🌿 Strauchschicht'],['kraut','🌼 Krautschicht'],['moos','🍄 Moosschicht'],['wurzel','🌱 Wurzelschicht (Keller)']],
+      [['Buntspecht','baum'],['Eichelhäher','baum'],['Eichhörnchen','baum'],
+       ['Reh','strauch'],['Wildschwein','strauch'],['Zaunkönig','strauch'],
+       ['Hummel','kraut'],['Marienkäfer','kraut'],['Schmetterling','kraut'],
+       ['Kellerassel','moos'],['Ameise','moos'],['Igel','moos'],
+       ['Maulwurf','wurzel'],['Regenwurm','wurzel'],['Blindschleiche','wurzel']],
+      'Merke: Vögel und Eichhörnchen oben, Rehe und Wildschweine im Gebüsch, Krabbeltiere am Boden, Maulwurf und Regenwurm unter der Erde.'),
+    quiz('tiere-quiz','Tier-Quiz','Tippe die richtige Antwort.',[
+      {q:'Welcher Vogel klettert am Baumstamm und hackt Löcher in die Rinde?',o:['Buntspecht','Zaunkönig','Eule'],a:0,why:'Der Buntspecht lebt in der Baumschicht und hackt in die Rinde.'},
+      {q:'Welches Tier lebt in der Kronenschicht?',o:['Igel','Eichhörnchen','Regenwurm'],a:1,why:'Eichhörnchen klettern in den Baumkronen.'},
+      {q:'Welches Tier lebt in der Wurzelschicht?',o:['Reh','Buntspecht','Maulwurf'],a:2,why:'Der Maulwurf gräbt Gänge unter der Erde.'},
+      {q:'Welches Tier lebt in der Strauchschicht?',o:['Wildschwein','Marienkäfer','Kellerassel'],a:0,why:'Rehe, Hirsche und Wildschweine leben im Gebüsch.'}
+    ])
+  ]},
+{ id:'funk', icon:'🌳', name:'Funktionen des Waldes', sub:'Wozu brauchen wir den Wald?', color:'#2e8b8b',
+  notes:`<ul>
+    <li><b>Sauerstofflieferant:</b> Der Wald erzeugt Sauerstoff und reinigt die Luft.</li>
+    <li><b>Holzlieferant:</b> Er schafft Arbeitsplätze und liefert Holz.</li>
+    <li><b>Lebensraum:</b> Er bietet Schutz und Nahrung für Tiere.</li>
+    <li><b>Erholungsraum:</b> Er dient als Ort der Erholung.</li>
+    <li><b>Wasserspeicher:</b> Der Waldboden ist wie ein Schwamm. Er nimmt viel Regenwasser auf und filtert es.</li>
+    <li><b>Bodenschutz:</b> Die Wurzeln festigen den Boden und schützen vor Bodenabtragung (= Erosion), Steinschlag und Lawinen.</li></ul>`,
+  tasks:[
+    match('funk-match','Welche Funktion ist das?','Ordne jedem Satz die richtige Funktion zu.',
+      [['Der Wald erzeugt Sauerstoff und reinigt die Luft.','Sauerstofflieferant'],
+       ['Er schafft Arbeitsplätze und liefert Holz.','Holzlieferant'],
+       ['Er bietet Schutz und Nahrung für Tiere.','Lebensraum'],
+       ['Menschen können hier spazieren gehen und sich ausruhen.','Erholungsraum'],
+       ['Der Boden nimmt wie ein Schwamm viel Regenwasser auf.','Wasserspeicher'],
+       ['Die Wurzeln halten den Boden fest.','Bodenschutz']],
+      'Merke: Es sind sechs Funktionen: Sauerstoff, Holz, Lebensraum, Erholung, Wasserspeicher und Bodenschutz.'),
+    fill('funk-fill','Funktionen-Lückentext','Ziehe die Wörter in die Lücken. Ein Wort passt nirgends.',
+      'Der Waldboden ist wie ein {a}. Er kann viel {b} aufnehmen und filtern. Die vielen {c} festigen den Boden und schützen vor Bodenabtragung ({d}), Steinschlag und Lawinen. Außerdem erzeugt der Wald {e} und reinigt die Luft.',
+      {a:'Schwamm',b:'Regenwasser',c:'Wurzeln',d:'Erosion',e:'Sauerstoff'},['Äste'],
+      'Merke: Erosion heißt Bodenabtragung. Wurzeln schützen davor.'),
+    multi('funk-multi','Was leistet der Wald?','Kreuze alle richtigen Aussagen an und tippe dann auf „Prüfen“.',
+      'Welche Aufgaben hat der Wald?',
+      [['Sauerstoff erzeugen',true],['Holz liefern',true],['Wasser speichern',true],['Strom erzeugen',false],['Den Boden vor Erosion schützen',true],['Autos parken',false],['Lebensraum für Tiere bieten',true],['Plastik herstellen',false]],
+      'Richtig sind: Sauerstoff, Holz, Wasserspeicher, Bodenschutz und Lebensraum.'),
+    quiz('funk-quiz','Funktionen-Quiz','Tippe die richtige Antwort.',[
+      {q:'Was bedeutet Erosion?',o:['Der Boden wird abgetragen','Der Wald brennt','Bäume werden gepflanzt'],a:0,why:'Erosion = Bodenabtragung. Die Erde wird weggespült oder weggeweht.'},
+      {q:'Der Waldboden ist wie …',o:['ein Stein','ein Schwamm','ein Spiegel'],a:1,why:'Wie ein Schwamm saugt er Regenwasser auf und filtert es.'},
+      {q:'Förster fällen Bäume. Welche Funktion hat der Wald dabei?',o:['Erholungsraum','Lebensraum','Holzlieferant'],a:2,why:'Der Wald liefert Holz und schafft Arbeitsplätze.'},
+      {q:'Wovor schützen die Wurzeln?',o:['Vor Steinschlag und Lawinen','Vor Regen','Vor Sonnenschein'],a:0,why:'Die Wurzeln festigen den Boden und schützen so auch vor Steinschlag und Lawinen.'}
+    ])
+  ]},
+{ id:'winter', icon:'❄️', name:'Winter im Wald', sub:'Wie überleben die Tiere im Winter?', color:'#3d7fc1',
+  notes:`<ul>
+    <li><b>Winterkleid:</b> warmes Fell oder Federkleid (Reh, Wildschwein, Fuchs, Hirsch)</li>
+    <li><b>Winterfütterung:</b> Förster füllen Futterkrippen mit Heu, Salz, Kastanien und Kraftfutter.</li>
+    <li><b>Winterruhe:</b> Futter sammeln, viel schlafen, nur zum Fressen aufwachen (Eichhörnchen, Dachs, Bär)</li>
+    <li><b>Winterschlaf:</b> Speckschicht anfressen, erst im Frühling aufwachen (Igel, Fledermaus, Siebenschläfer, Murmeltier)</li>
+    <li><b>Winterstarre:</b> Körper wird ganz steif, Herzschlag nur 3–5 Schläge pro Minute (Frosch, Fische, Schildkröten, Schlangen, Eidechsen)</li>
+    <li><b>Winterwanderung:</b> Zugvögel fliegen in den warmen Süden (Schwalbe, Storch, Kranich)</li>
+    <li><b>Besonderheiten:</b> Ameisen ziehen sich in den Boden zurück. Andere Insekten sterben, nachdem sie ihre Eier gelegt haben.</li></ul>`,
+  tasks:[
+    fill('winter-fill','Der Winter im Wald','Ziehe die Wörter in die Lücken. Zwei Wörter passen nirgends.',
+      'Der Winter ist für die Tiere eine {a} Jahreszeit. Die Laubbäume sind {b}, die Erde ist von Schnee bedeckt. Gewässer tragen eine {c} und der Boden ist {d}. Obwohl die Tiere nur selten {e} finden, überleben sie diese kalte Jahreszeit.',
+      {a:'harte',b:'kahl',c:'Eisschicht',d:'gefroren',e:'Nahrung'},['Wärme','Blätter'],
+      'Merke: Im Winter ist es kalt und es gibt wenig Nahrung. Trotzdem überleben die Tiere.'),
+    match('winter-match','Wie überleben die Tiere?','Ordne jede Beschreibung der richtigen Überlebensart zu.',
+      [['Den Tieren wächst warmes Fell oder ein Federkleid.','Winterkleid'],
+       ['Förster füllen Futterkrippen mit Heu, Salz und Kastanien.','Winterfütterung'],
+       ['Die Tiere sammeln Futter, schlafen viel und wachen nur zum Fressen auf.','Winterruhe'],
+       ['Die Tiere fressen sich eine Speckschicht an und erwachen erst im Frühling.','Winterschlaf'],
+       ['Der Körper wird ganz steif. Das Herz schlägt nur 3–5 Mal pro Minute.','Winterstarre'],
+       ['Die Vögel fliegen auf eine Reise in den warmen Süden.','Winterwanderung']],
+      'Merke: Winterruhe ≠ Winterschlaf! Bei der Ruhe wachen die Tiere zum Fressen auf.'),
+    sort('winter-sort','Welches Tier macht was?','Ziehe jedes Tier zu seiner Überlebensart im Winter.',
+      [['kleid','🧥 Winterkleid'],['ruhe','😴 Winterruhe'],['schlaf','💤 Winterschlaf'],['starre','🧊 Winterstarre'],['wandern','✈️ Winterwanderung']],
+      [['Reh','kleid'],['Fuchs','kleid'],
+       ['Eichhörnchen','ruhe'],['Dachs','ruhe'],['Bär','ruhe'],
+       ['Igel','schlaf'],['Fledermaus','schlaf'],['Murmeltier','schlaf'],
+       ['Frosch','starre'],['Eidechse','starre'],['Schlange','starre'],
+       ['Storch','wandern'],['Schwalbe','wandern'],['Kranich','wandern']],
+      'Merke: Zugvögel wandern, Frosch & Co. erstarren, Igel schlafen, Dachs und Bär ruhen.'),
+    multi('winter-multi','Wer hält Winterschlaf?','Kreuze alle Tiere an, die Winterschlaf halten, und tippe dann auf „Prüfen“.',
+      'Welche Tiere halten Winterschlaf?',
+      [['Igel',true],['Fledermaus',true],['Murmeltier',true],['Siebenschläfer',true],['Storch',false],['Frosch',false],['Eichhörnchen',false],['Reh',false]],
+      'Winterschlaf: Igel, Fledermaus, Murmeltier, Siebenschläfer. Der Storch fliegt weg, der Frosch erstarrt, das Eichhörnchen hält Winterruhe, das Reh bekommt ein Winterkleid.'),
+    quiz('winter-quiz','Winter-Quiz','Tippe die richtige Antwort.',[
+      {q:'Wie oft schlägt das Herz bei der Winterstarre pro Minute?',o:['3 – 5 Mal','30 – 50 Mal','300 – 500 Mal'],a:0,why:'Das Herz schlägt nur noch 3 bis 5 Mal pro Minute.'},
+      {q:'Welche Vögel fliegen im Winter in den Süden?',o:['Spechte','Zugvögel wie Storch und Schwalbe','Eulen'],a:1,why:'Zugvögel kehren erst im Frühling zurück.'},
+      {q:'Was machen Ameisen im Winter?',o:['Sie fliegen nach Süden','Sie ziehen sich in den Boden zurück','Sie bekommen ein Winterkleid'],a:1,why:'Ameisen ziehen sich in den Boden zurück.'},
+      {q:'Was richten Förster im Winter für Rehe und Hirsche ein?',o:['Futterkrippen','Höhlen','Schlafsäcke'],a:0,why:'Das nennt man Winterfütterung.'},
+      {q:'Was ist bei der Winterruhe anders als beim Winterschlaf?',o:['Die Tiere fliegen weg','Die Tiere wachen zum Fressen auf','Es gibt keinen Unterschied'],a:1,why:'Bei der Winterruhe schlafen die Tiere viel, wachen aber zum Fressen auf.'}
+    ])
+  ]},
+{ id:'nahrung', icon:'🔗', name:'Wer frisst wen?', sub:'Nahrungsbeziehungen im Wald', color:'#8a5aa8',
+  notes:`<p>Die Tiere im Wald leben nicht nur nebeneinander, sondern auch voneinander. Jedes Lebewesen braucht Nahrung, um zu leben, und dient irgendwann als Nahrung für andere. Somit gibt es verschiedene Nahrungsbeziehungen im Wald.</p>
+   <p><b>Beispiele:</b> Lindenblatt → Regenwurm · Eichel → Eichhörnchen → Fuchs · Borkenkäfer → Spitzmaus → Eule</p>`,
+  tasks:[
+    match('nahrung-match','Wer frisst was?','Ordne jedem Tier seine Nahrung zu.',
+      [['Der Regenwurm frisst …','Laub (Lindenblatt)'],['Das Eichhörnchen frisst …','Eicheln'],['Die Eule frisst …','Spitzmäuse'],['Der Buntspecht frisst …','Borkenkäfer'],['Der Fuchs frisst …','Eichhörnchen']],
+      'Merke: Ein Pfeil in der Nahrungskette zeigt von dem, der gefressen wird, zu dem, der frisst.'),
+    order('nahrung-chain1','Nahrungskette 1','Bringe die Lebewesen in die richtige Reihenfolge: Wer wird von wem gefressen? Ziehe sie von links nach rechts.',
+      ['Start','wird gefressen von','wird gefressen von','Ende'],['Lindenblatt','Regenwurm','Spitzmaus','Eule'],
+      'Lindenblatt → Regenwurm → Spitzmaus → Eule. Eine Nahrungskette beginnt immer bei einer Pflanze.'),
+    order('nahrung-chain2','Nahrungskette 2','Bringe diese Kette in die richtige Reihenfolge.',
+      ['Start','wird gefressen von','Ende'],['Eichel','Eichhörnchen','Fuchs'],
+      'Eichel → Eichhörnchen → Fuchs.'),
+    fill('nahrung-fill','Nahrungsbeziehungen-Lückentext','Ziehe die Wörter in die Lücken. Ein Wort passt nirgends.',
+      'Die Tiere im Wald leben nicht nur nebeneinander, sondern auch {a}. Jedes Lebewesen braucht {b}, um zu leben, und dient irgendwann als Nahrung für {c}. So gibt es verschiedene {d} im Wald.',
+      {a:'voneinander',b:'Nahrung',c:'andere',d:'Nahrungsbeziehungen'},['Wasser'],
+      'Merke: Alle Lebewesen im Wald sind durch Nahrungsbeziehungen miteinander verbunden.'),
+    quiz('nahrung-quiz','Nahrungs-Quiz','Tippe die richtige Antwort.',[
+      {q:'Wer frisst die Spitzmaus?',o:['Der Regenwurm','Die Eule','Die Eiche'],a:1,why:'Die Eule jagt Spitzmäuse.'},
+      {q:'Wovon ernährt sich der Regenwurm?',o:['Von abgestorbenen Blättern, zum Beispiel vom Lindenblatt','Von Spitzmäusen','Von Eulen'],a:0,why:'Der Regenwurm frisst Laub und andere abgestorbene Pflanzenteile.'},
+      {q:'Was heißt: „Die Tiere im Wald leben auch voneinander“?',o:['Sie wohnen im selben Baum','Sie dienen sich gegenseitig als Nahrung','Sie helfen sich beim Nestbau'],a:1,why:'Jedes Tier frisst etwas und wird irgendwann selbst gefressen.'},
+      {q:'In einem Jahr gibt es kaum Eicheln. Was passiert?',o:['Eichhörnchen finden weniger Nahrung','Die Eulen bekommen mehr Nahrung','Nichts verändert sich'],a:0,why:'Fehlt eine Nahrung, haben alle ein Problem, die davon leben.'}
+    ])
+  ]},
+{ id:'pruefung', icon:'🏆', name:'Die Waldchecker-Prüfung', sub:'10 Fragen aus allen Stationen, jedes Mal neu gemischt', color:'#b8861b',
+  notes:`<p>Hier kommen Fragen aus allen Stationen dran. Du bekommst jedes Mal andere. Wer hier alles richtig hat, ist ein echter <b>Waldchecker</b>!</p>`,
+  tasks:[
+    {id:'pruefung-mix',type:'quiz',kind:'quiz',dynamic:true,title:'Die große Waldchecker-Prüfung',intro:'Zehn zufällige Fragen aus dem ganzen Wald. Viel Erfolg!',total:10,
+     explain:'Bei jedem Durchgang bekommst du neue Fragen. Spiele die Prüfung öfter.'}
+  ]}
+];
+
+const TASKS={}; const TASK_STATION={};
+STATIONS.forEach(s=>s.tasks.forEach(t=>{TASKS[t.id]=t; TASK_STATION[t.id]=s;}));
+const POOL=[]; STATIONS.forEach(s=>s.tasks.forEach(t=>{if(t.type==='quiz'&&!t.dynamic) t.qs.forEach(q=>POOL.push(q));}));
+
+/* ============ Status & Rang ============ */
+function pctOf(r){return r.right/r.total;}
+function statusOf(id){
+  const r=save.res[id]; if(!r) return 'none';
+  const p=pctOf(r); return p>=1?'gold':(p>=.6?'mid':'low');
+}
+const STATUS_TXT={none:'Noch nicht gespielt',low:'Noch trainieren',mid:'Fast geschafft',gold:'Gekonnt!'};
+function stationStats(s){
+  let right=0,total=0,counts={none:0,low:0,mid:0,gold:0};
+  s.tasks.forEach(t=>{total+=t.total; const r=save.res[t.id]; if(r) right+=Math.min(r.right,t.total); counts[statusOf(t.id)]++;});
+  return {right,total,pct:total?right/total:0,counts};
+}
+function overall(){
+  let right=0,total=0,played=0,n=0;
+  STATIONS.forEach(s=>s.tasks.forEach(t=>{n++; total+=t.total; const r=save.res[t.id]; if(r){right+=Math.min(r.right,t.total); played++;}}));
+  return {right,total,pct:total?right/total:0,played,n};
+}
+const RANKS=[
+  {min:0,e:'🌱',n:'Waldneuling'},
+  {min:.25,e:'🐿️',n:'Waldentdecker'},
+  {min:.6,e:'🦉',n:'Waldkenner'},
+  {min:.9,e:'🏆',n:'Waldchecker'}
+];
+function rankInfo(){
+  const o=overall(); let idx=0;
+  RANKS.forEach((r,i)=>{if(o.pct>=r.min) idx=i;});
+  const next=RANKS[idx+1];
+  let into=0;
+  if(next){const a=RANKS[idx].min,b=next.min; into=Math.max(0,Math.min(1,(o.pct-a)/(b-a)));}
+  return {cur:RANKS[idx],next,into:next?into:1,o};
+}
+
+/* ============ Korb ============ */
+function renderBasket(){
+  $('#basket').innerHTML=['nut','mush','leaf'].map(k=>`<span class="it" data-k="${k}" title="${ITEM[k].n}"><span class="emoji">${ITEM[k].e}</span> ${save.items[k]}</span>`).join('');
+}
+function loot(kind,n){
+  if(n<=0) return;
+  const el=$('.it[data-k="'+kind+'"]'); if(el){el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');}
+  const t=document.createElement('div'); t.className='toast emoji'; t.textContent='+'+n+' '+ITEM[kind].e; document.body.appendChild(t);
+  setTimeout(()=>t.remove(),1900);
+}
+
+/* ============ Navigation ============ */
+const app=$('#app');
+function go(html){app.innerHTML=html; window.scrollTo(0,0);}
+$('#homeBtn').addEventListener('click',()=>showHome());
+
+function dotsHtml(s){return '<div class="dots" aria-hidden="true">'+s.tasks.map(t=>`<span class="dot ${statusOf(t.id)}"></span>`).join('')+'</div>';}
+
+function showHome(){
+  ctx=null;
+  const ri=rankInfo();
+  const stats=STATIONS.map(stationStats);
+  go(`
+  <section class="hero">
+    <div>
+      <h1>🌲 Waldcheck</h1>
+      <p><b>Werde zum Waldchecker!</b> Sammle 🌰 Nüsse, 🍄 Pilze und 🍂 Blätter und finde heraus, was du schon richtig gut kannst.</p>
+    </div>
+    <div class="rank" aria-label="Dein Rang">
+      <div class="rank-emoji">${ri.cur.e}</div>
+      <b>${ri.cur.n}</b>
+      <div class="bar"><i style="width:${Math.round(ri.into*100)}%"></i></div>
+      <small>${ri.next?('Noch '+Math.max(1,Math.ceil((ri.next.min-ri.o.pct)*100))+' % bis „'+ri.next.n+'“'):'Du hast es geschafft! 🎉'}</small>
+    </div>
+  </section>
+  <div class="row">
+    <button class="btn orange" id="checkBtn">🔎 Mein Waldcheck: Was kann ich schon?</button>
+  </div>
+  <details class="how"><summary>Wie funktioniert das Spiel?</summary>
+    <ul>
+      <li>Wähle eine Station im Wald und spiele die Aufgaben.</li>
+      <li>Ziehe Wörter mit dem Finger oder der Maus. Du kannst auch erst das Wort und dann das Feld antippen.</li>
+      <li><b>Zuordnen & Bilder</b> bringen 🌰 Nüsse, <b>Lücken</b> bringen 🍄 Pilze, <b>Quiz & Multiple Choice</b> bringen 🍂 Blätter.</li>
+      <li>Du bekommst nur für das, was du <b>beim ersten Versuch</b> richtig hast. Trainiere eine Aufgabe so oft du willst.</li>
+      <li>Die Punkte zeigen dir: <span class="st gold">grün</span> = gekonnt, <span class="st mid">gelb</span> = fast, <span class="st low">rot</span> = noch trainieren, grau = noch nicht gespielt.</li>
+    </ul>
+  </details>
+  <h2>🗺️ Die Waldkarte</h2>
+  <div class="grid">
+    ${STATIONS.map((s,i)=>`
+      <button class="card" data-st="${s.id}" style="--c:${s.color}">
+        <div class="big emoji">${s.icon}</div>
+        <h3>${s.name}</h3>
+        <p class="sub">${s.sub}</p>
+        ${dotsHtml(s)}
+        <div class="meta">${stats[i].counts.gold} von ${s.tasks.length} Aufgaben gekonnt · ${Math.round(stats[i].pct*100)} %</div>
+      </button>`).join('')}
+  </div>
+  <div class="row"><button class="link" id="resetBtn">Alles zurücksetzen (neu anfangen)</button></div>
+  `);
+  $('#checkBtn').onclick=showCheck;
+  app.querySelectorAll('.card').forEach(c=>c.onclick=()=>showStation(c.dataset.st));
+  $('#resetBtn').onclick=()=>{if(confirm('Wirklich alles zurücksetzen? Alle gesammelten Dinge und Ergebnisse sind dann weg.')){save={res:{},items:{nut:0,mush:0,leaf:0}}; persist(); renderBasket(); showHome();}};
+}
+
+function taskRow(t,from){
+  const st=statusOf(t.id), r=save.res[t.id];
+  return `<div class="titem"><div class="l"><span class="pill">${TYPE_NAME[t.type]}</span><b>${t.title}</b></div>
+    <div><span class="st ${st}">${STATUS_TXT[st]}${r?' · '+r.right+'/'+t.total:''}</span>
+    <button class="btn light" data-play="${t.id}" style="min-height:40px;padding:6px 14px">${r?'Nochmal':'Spielen'}</button></div></div>`;
+}
+
+function showStation(id){
+  const s=STATIONS.find(x=>x.id===id); ctx=null;
+  const stt=stationStats(s);
+  go(`
+  <button class="link" id="back">← Zur Waldkarte</button>
+  <div class="tophead"><h1><span class="emoji">${s.icon}</span> ${s.name}</h1></div>
+  <p class="intro">${s.sub}</p>
+  <details class="panel notes" open><summary style="font-weight:800;cursor:pointer;min-height:36px">📒 Das steht in deinem Heft (kurz zusammengefasst)</summary>${s.notes}</details>
+  <div class="panel">
+    <h2>Aufgaben</h2>
+    <div class="tlist">${s.tasks.map(t=>taskRow(t,'station')).join('')}</div>
+    <div class="actions"><button class="btn" id="runAll">▶ Alle Aufgaben nacheinander</button>
+    ${(stt.counts.low+stt.counts.mid)?'<button class="btn red" id="runWeak">🎯 Nur das trainieren, was noch nicht sitzt</button>':''}</div>
+  </div>`);
+  $('#back').onclick=showHome;
+  $('#runAll').onclick=()=>startQueue(s.tasks.map(t=>t.id),'station',s.id);
+  const w=$('#runWeak'); if(w) w.onclick=()=>startQueue(s.tasks.filter(t=>['low','mid'].includes(statusOf(t.id))).map(t=>t.id),'station',s.id);
+  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>startQueue([b.dataset.play],'station',s.id));
+}
+
+function showCheck(){
+  ctx=null;
+  const ri=rankInfo();
+  const all=Object.values(TASKS);
+  const cnt={none:0,low:0,mid:0,gold:0}; all.forEach(t=>cnt[statusOf(t.id)]++);
+  const weak=all.filter(t=>['low','mid'].includes(statusOf(t.id))).sort((a,b)=>pctOf(save.res[a.id])-pctOf(save.res[b.id]));
+  const open=all.filter(t=>statusOf(t.id)==='none');
+  go(`
+  <button class="link" id="back">← Zur Waldkarte</button>
+  <h1>🔎 Mein Waldcheck</h1>
+  <div class="panel">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div class="rank-emoji" style="font-size:3rem">${ri.cur.e}</div>
+      <div style="flex:1;min-width:200px"><b style="font-size:1.3rem">${ri.cur.n}</b> · ${Math.round(ri.o.pct*100)} % richtig (beim ersten Versuch)
+        <div class="bar" style="background:#d9dfc9"><i style="width:${Math.round(ri.o.pct*100)}%"></i></div>
+        <small>${ri.next?('Ziel: '+ri.next.n+' ab '+Math.round(ri.next.min*100)+' %'):'Du bist Waldchecker! 🎉'}</small></div>
+    </div>
+    <div class="sumbox">
+      <div style="background:#d4f2d6;border-color:var(--ok)"><b>${cnt.gold}</b>✅ gekonnt</div>
+      <div style="background:#fff1c4;border-color:#c99512"><b>${cnt.mid}</b>🟡 fast geschafft</div>
+      <div style="background:#ffe0da;border-color:var(--red)"><b>${cnt.low}</b>🔴 noch trainieren</div>
+      <div style="background:#eef2e8;border-color:#a5b295"><b>${cnt.none}</b>⚪ noch nicht gespielt</div>
+    </div>
+    <div class="actions">
+      ${weak.length?`<button class="btn red" id="trainWeak">🎯 Meine Schwächen trainieren (${weak.length})</button>`:''}
+      ${open.length?`<button class="btn" id="playOpen">🌿 Offene Aufgaben spielen (${open.length})</button>`:''}
+    </div>
+    ${(!weak.length&&!open.length)?'<p><b>Super!</b> Alle Aufgaben sind gekonnt. Spiele noch die Prüfung, um dein Wissen zu testen.</p>':''}
+  </div>
+  ${STATIONS.map(s=>{const stt=stationStats(s); return `<div class="panel"><h2><span class="emoji">${s.icon}</span> ${s.name} <small>· ${Math.round(stt.pct*100)} %</small></h2>
+    <div class="tlist">${s.tasks.map(t=>taskRow(t,'check')).join('')}</div></div>`;}).join('')}
+  `);
+  $('#back').onclick=showHome;
+  const tw=$('#trainWeak'); if(tw) tw.onclick=()=>startQueue(weak.map(t=>t.id),'check');
+  const po=$('#playOpen'); if(po) po.onclick=()=>startQueue(open.map(t=>t.id),'check');
+  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>startQueue([b.dataset.play],'check'));
+}
+
+/* ============ Ablauf einer Spielrunde ============ */
+let ctx=null;
+function startQueue(ids,back,stationId){
+  if(!ids.length){back==='check'?showCheck():showStation(stationId);return;}
+  ctx={queue:ids,i:0,back,stationId,results:[]};
+  playCurrent();
+}
+function backToOrigin(){ctx&&ctx.back==='check'?showCheck():(ctx&&ctx.stationId?showStation(ctx.stationId):showHome());}
+
+function playCurrent(){
+  const t=TASKS[ctx.queue[ctx.i]];
+  go(`<div class="panel task">
+    <div class="tophead"><button class="link" id="quit">✕ Abbrechen</button><span><b>Aufgabe ${ctx.i+1} von ${ctx.queue.length}</b></span></div>
+    <span class="pill">${TYPE_NAME[t.type]} · Belohnung: <span class="emoji">${ITEM[REWARD[t.type]].e}</span></span>
+    <h2>${t.title}</h2>
+    <p class="intro">${t.intro}</p>
+    <div id="play"></div>
+    <div id="resultbox"></div>
+  </div>`);
+  $('#quit').onclick=backToOrigin;
+  const finish=(res)=>finishTask(t,res);
+  if(t.kind==='place') playPlace(t,$('#play'),finish);
+  else if(t.kind==='quiz') playQuiz(t,$('#play'),finish);
+  else playMulti(t,$('#play'),finish);
+}
+
+function finishTask(t,res){
+  res.right=Math.min(res.right,res.total);
+  save.res[t.id]={right:res.right,total:res.total,ts:Date.now()};
+  const kind=REWARD[t.type]; save.items[kind]+=res.right; persist(); renderBasket(); loot(kind,res.right);
+  ctx.results.push({id:t.id,right:res.right,total:res.total});
+  const p=res.right/res.total;
+  const head=p>=1?'🎉 Perfekt! Alles beim ersten Versuch richtig.':(p>=.6?'👍 Fast geschafft! Das trainierst du am besten noch einmal.':'🌱 Das trainierst du am besten gleich noch einmal.');
+  const last=ctx.i>=ctx.queue.length-1;
+  $('#resultbox').innerHTML=`<div class="result" role="status">
+    <h3>${head}</h3>
+    <div>Ergebnis: <b>${res.right} von ${res.total}</b> beim ersten Versuch</div>
+    <div class="loot emoji">${res.right>0?'+'+res.right+' '+ITEM[kind].e+' '+ITEM[kind].n+' gesammelt':'Diesmal nichts gesammelt, aber beim nächsten Mal!'}</div>
+    ${t.explain?`<div class="explain">${t.explain}</div>`:''}
+    <div class="actions"><button class="btn light" id="again">↻ Nochmal spielen</button>
+    <button class="btn" id="next">${last?(ctx.queue.length>1?'Fertig ✔ Zusammenfassung':'Fertig ✔'):'Weiter ▶'}</button></div></div>`;
+  $('#again').onclick=playCurrent;
+  $('#next').onclick=()=>{
+    if(!last){ctx.i++; playCurrent();}
+    else if(ctx.queue.length>1) showSummary();
+    else backToOrigin();
+  };
+  $('#resultbox').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function showSummary(){
+  const rs=ctx.results, right=rs.reduce((a,r)=>a+r.right,0), total=rs.reduce((a,r)=>a+r.total,0);
+  const weak=rs.filter(r=>r.right<r.total).map(r=>r.id);
+  const p=total?right/total:0;
+  go(`<div class="panel">
+    <h1>${p>=1?'🎉 Alles gekonnt!':(p>=.6?'👍 Gut gemacht!':'🌱 Weiter trainieren!')}</h1>
+    <p><b>${right} von ${total}</b> richtig beim ersten Versuch (${Math.round(p*100)} %).</p>
+    <div class="tlist">${rs.map(r=>{const t=TASKS[r.id]; const st=statusOf(r.id); return `<div class="titem"><div class="l"><b>${t.title}</b></div><span class="st ${st}">${STATUS_TXT[st]} · ${r.right}/${r.total}</span></div>`;}).join('')}</div>
+    <div class="actions">
+      ${weak.length?`<button class="btn red" id="trainWeak">🎯 Noch trainieren (${weak.length})</button>`:''}
+      <button class="btn orange" id="toCheck">🔎 Mein Waldcheck</button>
+      <button class="btn light" id="toHome">🗺️ Zur Waldkarte</button>
+    </div></div>`);
+  const tw=$('#trainWeak'); if(tw) tw.onclick=()=>startQueue(weak,ctx.back,ctx.stationId);
+  $('#toCheck').onclick=showCheck; $('#toHome').onclick=showHome;
+}
+
+/* ============ Ziehen & Ablegen ============ */
+function playPlace(t,box,finish){
+  const cap1=t.cap===1;
+  let area='';
+  if(t.layout==='fill'){
+    const txt=t.text.replace(/\{(\w+)\}/g,(m,k)=>`<span class="slot gap" data-slot="${k}" tabindex="0" aria-label="Lücke"><span class="holder"></span></span>`);
+    area=`<div class="fillbox">${txt}</div>`;
+  }else if(t.layout==='order'){
+    area='<div class="area order">'+t.slots.map((s,i)=>(i?'<div class="arrow" aria-hidden="true">→</div>':'')+
+      `<div class="slot seq" data-slot="${s.id}" tabindex="0"><div class="slot-label">${s.label}</div><div class="holder"></div></div>`).join('')+'</div>';
+  }else{
+    const cls={pairs:'row',cards:'card',bins:'bin',house:'floor'}[t.layout];
+    area=`<div class="area ${t.layout}">`+t.slots.map(s=>
+      `<div class="slot ${cls} ${s.cls||''}" data-slot="${s.id}" tabindex="0">`+
+      (t.layout==='cards'?`<div class="big emoji" aria-hidden="true">${s.emoji}</div>`:`<div class="slot-label">${s.label}</div>`)+
+      `<div class="holder"></div></div>`).join('')+'</div>';
+  }
+  box.innerHTML=area+`<div class="bank" id="bank"></div>
+    <div class="actions"><button class="btn" id="check" disabled>Prüfen ✔</button><button class="btn light" id="solve" hidden>Lösung zeigen</button></div>
+    <div class="feedback" id="fb" aria-live="polite"></div>`;
+  const bank=$('#bank',box), fb=$('#fb',box), checkBtn=$('#check',box), solveBtn=$('#solve',box);
+  const chips={}; let selected=null, attempts=0, first=null, finished=false, busy=false;
+
+  shuffle(t.chips).forEach(def=>{
+    const el=document.createElement('div'); el.className='chip'; el.tabIndex=0; el.setAttribute('role','button'); el.textContent=def.t; el.dataset.chip=def.id;
+    bank.appendChild(el); chips[def.id]={el,def,slot:null,locked:false}; wire(chips[def.id]);
+  });
+  const slotEls=[...box.querySelectorAll('[data-slot]')];
+  const totalNeeded=t.chips.filter(c=>c.to).length;
+
+  function refresh(){
+    slotEls.forEach(s=>s.classList.toggle('has',!!s.querySelector('.chip')));
+    let ready;
+    if(cap1) ready=slotEls.every(s=>s.querySelector('.chip'));
+    else ready=!Object.values(chips).some(c=>!c.locked&&!c.slot);
+    checkBtn.disabled=!ready||finished||busy;
+  }
+  function select(c){
+    if(selected) selected.el.classList.remove('selected');
+    selected=c; if(c) c.el.classList.add('selected');
+  }
+  function place(c,s){
+    if(c.locked||finished||busy) return;
+    const h=$('.holder',s);
+    if(cap1){
+      const ex=h.querySelector('.chip');
+      if(ex){const ec=chips[ex.dataset.chip]; if(ec.locked) return; if(ec!==c) toBank(ec);}
+    }
+    h.appendChild(c.el); c.slot=s; select(null); refresh();
+  }
+  function toBank(c){
+    if(c.locked) return;
+    bank.appendChild(c.el); c.slot=null; if(selected===c) select(null); refresh();
+  }
+  function tap(c){
+    if(c.locked||finished||busy) return;
+    if(c.slot) toBank(c); else select(selected===c?null:c);
+  }
+  function wire(c){
+    const el=c.el;
+    el.addEventListener('click',e=>e.stopPropagation());
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); tap(c);}});
+    el.addEventListener('pointerdown',e=>{
+      if(c.locked||finished||busy||(e.pointerType==='mouse'&&e.button!==0)) return;
+      const sx=e.clientX, sy=e.clientY; let ghost=null, moved=false, over=null;
+      try{el.setPointerCapture(e.pointerId);}catch(_){}
+      const setOver=(x,y)=>{
+        const tg=document.elementFromPoint(x,y); const s=tg&&tg.closest?tg.closest('[data-slot]'):null;
+        const ok=s&&box.contains(s)?s:null;
+        if(over&&over!==ok) over.classList.remove('over');
+        over=ok; if(over) over.classList.add('over');
+        return tg;
+      };
+      const move=ev=>{
+        if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){
+          moved=true; ghost=el.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('selected'); document.body.appendChild(ghost); el.classList.add('dragging');
+        }
+        if(moved){ghost.style.left=ev.clientX+'px'; ghost.style.top=ev.clientY+'px'; setOver(ev.clientX,ev.clientY);}
+      };
+      const end=(ev,cancel)=>{
+        el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',cx);
+        try{el.releasePointerCapture(e.pointerId);}catch(_){}
+        if(over) over.classList.remove('over');
+        if(moved){
+          ghost.remove(); el.classList.remove('dragging');
+          if(!cancel){
+            const tg=document.elementFromPoint(ev.clientX,ev.clientY);
+            const s=tg&&tg.closest?tg.closest('[data-slot]'):null;
+            if(s&&box.contains(s)) place(c,s);
+            else if(tg&&tg.closest&&tg.closest('.bank')) toBank(c);
+          }
+        }else if(!cancel) tap(c);
+      };
+      const up=ev=>end(ev,false), cx=ev=>end(ev,true);
+      el.addEventListener('pointermove',move); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',cx);
+    });
+  }
+  slotEls.forEach(s=>{
+    s.addEventListener('click',()=>{if(selected) place(selected,s);});
+    s.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&selected){e.preventDefault(); place(selected,s);}});
+  });
+  bank.addEventListener('click',()=>{ if(selected&&selected.slot) toBank(selected); });
+
+  checkBtn.onclick=()=>{
+    if(finished||busy) return;
+    attempts++;
+    let right=0; const bad=[];
+    Object.values(chips).forEach(c=>{
+      if(c.locked){right++; return;}
+      if(!c.slot) return;
+      const ok=c.def.to&&c.slot.dataset.slot===c.def.to;
+      if(ok){right++; c.locked=true; c.el.classList.add('ok');}
+      else{bad.push(c); c.el.classList.add('bad');}
+    });
+    if(attempts===1) first={right:Math.min(right,t.total),total:t.total};
+    if(right>=totalNeeded&&!bad.length){ done(); return; }
+    busy=true; checkBtn.disabled=true;
+    fb.textContent=`${right} von ${totalNeeded} stimmen. Die roten Wörter gehen zurück in den Wortspeicher – versuche es noch einmal!`;
+    setTimeout(()=>{
+      bad.forEach(c=>{c.el.classList.remove('bad'); c.locked=false; bank.appendChild(c.el); c.slot=null;});
+      busy=false; refresh();
+      if(attempts>=2) solveBtn.hidden=false;
+    },1300);
+  };
+  solveBtn.onclick=()=>{
+    if(finished||busy) return;
+    Object.values(chips).forEach(c=>{
+      if(c.locked||!c.def.to) return;
+      const s=slotEls.find(x=>x.dataset.slot===c.def.to); $('.holder',s).appendChild(c.el); c.slot=s; c.locked=true; c.el.classList.add('sol');
+    });
+    Object.values(chips).forEach(c=>{ if(!c.def.to&&!c.locked){c.locked=true; c.el.style.opacity='.5';} });
+    done();
+  };
+  function done(){
+    finished=true; checkBtn.disabled=true; solveBtn.hidden=true; fb.textContent=''; refresh();
+    Object.values(chips).forEach(c=>{ if(!c.def.to){c.locked=true; c.el.style.opacity='.5';} });
+    finish(first||{right:t.total,total:t.total});
+  }
+  refresh();
+}
+
+/* ============ Quiz ============ */
+function playQuiz(t,box,finish){
+  const qs=t.dynamic?shuffle(POOL).slice(0,t.total):t.qs;
+  let i=0,right=0;
+  function show(){
+    const q=qs[i]; let miss=false;
+    const order=shuffle(q.o.map((_,k)=>k));
+    box.innerHTML=`<div class="progress" aria-hidden="true">${qs.map((_,k)=>`<i class="${k<i?'done':(k===i?'now':'')}"></i>`).join('')}</div>
+      <p><b>Frage ${i+1} von ${qs.length}</b></p>
+      <h3>${q.q}</h3>
+      <div class="opts">${order.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join('')}</div>
+      <div class="feedback" id="fb" aria-live="polite"></div><div class="actions" id="nx"></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.k;
+      if(k===q.a){
+        b.classList.add('ok'); if(!miss) right++;
+        box.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+        $('#fb',box).innerHTML='✅ Richtig! '+q.why;
+        const last=i>=qs.length-1;
+        $('#nx',box).innerHTML=`<button class="btn" id="go">${last?'Auswerten ✔':'Nächste Frage ▶'}</button>`;
+        $('#go',box).onclick=()=>{ if(last){box.innerHTML='';finish({right,total:qs.length});} else {i++; show();} };
+        $('#go',box).focus();
+      }else{
+        miss=true; b.classList.add('bad'); b.disabled=true;
+        $('#fb',box).textContent='Nicht ganz – probiere es noch einmal.';
+      }
+    });
+  }
+  show();
+}
+
+/* ============ Multiple Choice (mehrere richtig) ============ */
+function playMulti(t,box,finish){
+  const opts=shuffle(t.opts);
+  box.innerHTML=`<h3>${t.q}</h3>
+    <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}" aria-pressed="false"><span class="box" aria-hidden="true"></span>${o[0]}</button>`).join('')}</div>
+    <div class="actions"><button class="btn" id="check">Prüfen ✔</button></div><div class="feedback" id="fb" aria-live="polite"></div>`;
+  const els=[...box.querySelectorAll('.opt')];
+  els.forEach(b=>b.onclick=()=>{const on=!b.classList.contains('sel'); b.classList.toggle('sel',on); b.setAttribute('aria-pressed',on); $('.box',b).textContent=on?'✓':'';});
+  $('#check',box).onclick=()=>{
+    let right=0;
+    els.forEach((b,k)=>{
+      const should=opts[k][1], sel=b.classList.contains('sel');
+      b.disabled=true;
+      if(sel===should){right++; if(sel) b.classList.add('ok');}
+      else if(sel&&!should){b.classList.add('bad'); $('.box',b).textContent='✗';}
+      else if(!sel&&should){b.classList.add('miss'); $('.box',b).textContent='!';}
+    });
+    $('#check',box).disabled=true;
+    $('#fb',box).innerHTML=right===opts.length?'✅ Alle richtig!':`${opts.length-right} Fehler. Grün = richtig angekreuzt, rot = falsch angekreuzt, gestrichelt = vergessen.`;
+    finish({right,total:opts.length});
+  };
+}
+
+/* ============ Start ============ */
+renderBasket();
+showHome();
+})();
+</script>
+</body>
+</html>
