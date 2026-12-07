@@ -84,6 +84,13 @@ details.how summary{cursor:pointer; font-weight:800; min-height:36px}
 .dot.low{background:var(--red)} .dot.mid{background:var(--yellow)} .dot.gold{background:var(--ok)}
 .card .meta{font-size:.95rem; font-weight:700}
 
+.share{display:flex; gap:18px; align-items:center; flex-wrap:wrap}
+.share h2{margin-top:0}
+.qrbox{flex:0 0 auto; width:170px; height:170px; background:#fff; border:4px solid #d8c9a0; border-radius:14px; padding:6px}
+.qrbox svg{width:100%; height:100%; display:block}
+.sitelink{font-weight:800; font-size:1.1rem; color:var(--dark); word-break:break-all}
+.share .small{font-size:.9rem; color:#4d5b45; margin:0}
+
 /* Karten, Stationen */
 .panel{background:var(--paper); border:3px solid #d8c9a0; border-radius:22px; padding:16px 18px; box-shadow:0 5px 0 #c3b27c; margin:14px 0}
 .notes ul{margin:.3em 0; padding-left:1.2em}
@@ -510,6 +517,9 @@ function loot(kind,n){
   setTimeout(()=>t.remove(),1900);
 }
 
+const SITE_URL='https://jomayer2204-sys.github.io/waldchecker/';
+const QR_SVG='<svg role="img" aria-label="QR-Code zur Waldchecker-Seite" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h35v35H0z"/><path stroke="#000000" d="M1 1.5h7m1 0h1m1 0h2m2 0h4m5 0h1m2 0h7M1 2.5h1m5 0h1m3 0h2m4 0h2m1 0h1m1 0h1m4 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m2 0h2m2 0h1m1 0h1m3 0h1m1 0h3m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m2 0h4m2 0h1m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h5m2 0h4m2 0h1m1 0h2M1 9.5h1m3 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m2 0h5m2 0h1M3 10.5h1m1 0h1m2 0h1m1 0h1m2 0h5m4 0h3m1 0h1m3 0h3M1 11.5h4m2 0h3m6 0h3m2 0h1m2 0h2m4 0h1M3 12.5h1m2 0h1m1 0h1m1 0h1m4 0h5m1 0h2m1 0h1m1 0h2m4 0h2M3 13.5h5m1 0h4m1 0h3m2 0h1m1 0h1m3 0h1m1 0h1m1 0h2M2 14.5h1m1 0h2m2 0h1m3 0h1m4 0h1m2 0h1m3 0h1m1 0h1m1 0h1m1 0h1M1 15.5h2m1 0h2m1 0h2m2 0h1m1 0h1m3 0h1m2 0h1m2 0h7m1 0h2M2 16.5h3m1 0h1m4 0h1m2 0h2m2 0h6m2 0h2m1 0h1M2 17.5h1m1 0h4m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1M4 18.5h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h4m1 0h4m1 0h1m3 0h3M1 19.5h5m1 0h3m1 0h1m2 0h1m1 0h2m1 0h1m4 0h2m1 0h2m1 0h1m1 0h1M2 20.5h1m1 0h3m2 0h3m2 0h1m1 0h1m4 0h1m1 0h3m2 0h1m3 0h1M2 21.5h1m1 0h1m1 0h3m3 0h1m2 0h1m1 0h1m2 0h1m2 0h3m1 0h1m1 0h2m1 0h1M1 22.5h2m1 0h1m3 0h1m3 0h2m1 0h1m2 0h4m2 0h1m1 0h1m1 0h1m1 0h3M5 23.5h1m1 0h1m2 0h1m1 0h5m2 0h1m1 0h1m1 0h3m1 0h3m1 0h2M3 24.5h4m1 0h1m1 0h1m1 0h3m1 0h3m3 0h2m3 0h1m5 0h1M1 25.5h2m1 0h2m1 0h5m3 0h1m1 0h2m1 0h1m1 0h1m2 0h5M9 26.5h1m1 0h7m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2M1 27.5h7m1 0h1m4 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h2m1 0h1M1 28.5h1m5 0h1m2 0h1m2 0h7m2 0h1m2 0h1m3 0h1m3 0h1M1 29.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h3m2 0h3m3 0h6M1 30.5h1m1 0h3m1 0h1m2 0h1m1 0h4m1 0h1m2 0h1m2 0h2m2 0h3m1 0h2M1 31.5h1m1 0h3m1 0h1m2 0h1m3 0h2m1 0h1m1 0h2m2 0h1m1 0h1m1 0h3M1 32.5h1m5 0h1m2 0h2m3 0h1m2 0h9M1 33.5h7m1 0h1m3 0h4m1 0h1m3 0h1m1 0h2m1 0h1m5 0h1"/></svg>';
+
 /* ============ Navigation ============ */
 const app=$('#app');
 function go(html){app.innerHTML=html; window.scrollTo(0,0);}
@@ -534,6 +544,7 @@ function showHome(){
       <small>${ri.next?('Noch '+Math.max(1,Math.ceil((ri.next.min-ri.o.pct)*100))+' % bis „'+ri.next.n+'“'):'Du hast es geschafft! 🎉'}</small>
     </div>
   </section>
+  <div class="panel share"><div class="qrbox">${QR_SVG}</div><div><h2>📱 Mit Handy oder Tablet spielen</h2><p>Scanne den QR-Code mit der Kamera oder tippe diese Adresse in den Browser:</p><p><a href="${SITE_URL}" class="sitelink">jomayer2204-sys.github.io/waldchecker</a></p><p class="small">Dein Fortschritt bleibt auf deinem Gerät gespeichert.</p></div></div>
   <div class="row">
     <button class="btn orange" id="checkBtn">🔎 Mein Waldcheck: Was kann ich schon?</button>
   </div>
