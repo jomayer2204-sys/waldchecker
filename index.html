@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#1c3f26">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B2%3C/text%3E%3C/svg%3E">
 <style>
+/* Comic Neue (freie Schrift, SIL OFL) – für Geräte ohne Comic Sans, z. B. Android */
+@font-face{font-family:"Comic Neue"; font-weight:400; font-style:normal; font-display:swap; src:url("fonts/comic-neue-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Comic Neue"; font-weight:700; font-style:normal; font-display:swap; src:url("fonts/comic-neue-latin-700-normal.woff2") format("woff2")}
 :root{
   --dark:#1c3f26; --green:#2f6b3a; --moss:#6a9f3d; --leaf:#dff0c4; --paper:#fbf6e6;
   --bark:#6b4423; --orange:#e07a1f; --red:#d6402f; --yellow:#f2b92b; --ok:#2e9d4a; --ink:#22301f;
@@ -16,7 +19,7 @@
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; color:var(--ink); min-height:100vh;
-  font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif; font-size:18px; line-height:1.45;
+  font-family:"Comic Sans MS","Comic Neue","Chalkboard SE","Comic Sans",cursive,sans-serif; font-size:18px; line-height:1.45;
   background:linear-gradient(#bfe3f2 0,#e6f4d4 30%,#cfe8b0 100%) fixed;
 }
 button{font:inherit; color:inherit}
